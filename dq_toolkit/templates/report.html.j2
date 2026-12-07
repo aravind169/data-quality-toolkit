@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Quality Report: {{ suite_name }}</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #1f2933; --muted: #616e7c; --border: #e4e7eb;
+    --pass: #1f7a4d; --pass-bg: #e3f4ea; --fail: #b42318; --fail-bg: #fde8e6;
+    --warn: #8a5a00; --warn-bg: #fdf1d6;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+  main { max-width: 1180px; margin: 0 auto; padding: 32px 20px 48px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 32px 0 10px; }
+  .muted { color: var(--muted); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 20px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+  .card .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .card .value { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .bar { height: 8px; border-radius: 4px; background: var(--fail-bg); overflow: hidden; margin-top: 8px; }
+  .bar span { display: block; height: 100%; background: var(--pass); }
+  table { width: 100%; table-layout: fixed; border-collapse: collapse; background: var(--card); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  th, td { overflow-wrap: anywhere; text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: #eef1f4; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  .badge { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; text-transform: uppercase; }
+  .pass { color: var(--pass); background: var(--pass-bg); }
+  .fail { color: var(--fail); background: var(--fail-bg); }
+  .warn { color: var(--warn); background: var(--warn-bg); }
+  code { font-family: Consolas, "SFMono-Regular", monospace; font-size: 12px; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+  pre { margin: 6px 0 0; padding: 8px 10px; background: #f1f3f5; border-radius: 6px; overflow-x: auto; }
+  .table-wrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Data Quality Report</h1>
+  <div class="muted">{{ suite_name }} · generated {{ generated_at }}</div>
+
+  <div class="cards">
+    <div class="card"><div class="label">Checks run</div><div class="value">{{ summary.total }}</div></div>
+    <div class="card"><div class="label">Passed</div><div class="value" style="color: var(--pass)">{{ summary.passed }}</div></div>
+    <div class="card"><div class="label">Failed</div><div class="value" style="color: var(--fail)">{{ summary.failed }}</div></div>
+    <div class="card"><div class="label">Warnings</div><div class="value" style="color: var(--warn)">{{ summary.warnings }}</div></div>
+    <div class="card"><div class="label">Pass rate</div><div class="value">{{ "%.0f" | format(summary.pass_rate * 100) }}%</div>
+      <div class="bar"><span style="width: {{ "%.1f" | format(summary.pass_rate * 100) }}%"></span></div></div>
+  </div>
+
+  {% for table in tables %}
+  <h2>{{ table }}</h2>
+  <div class="table-wrap">
+  <table>
+    <colgroup><col style="width:80px"><col style="width:170px"><col style="width:190px"><col style="width:90px"><col style="width:200px"><col></colgroup>
+    <thead>
+      <tr><th>Status</th><th>Check</th><th>Target</th><th>Metric</th><th>Threshold</th><th>Details</th></tr>
+    </thead>
+    <tbody>
+    {% for r in results if r.table == table %}
+      <tr>
+        <td><span class="badge {{ r.status.value }}">{{ r.status.value }}</span></td>
+        <td><code>{{ r.check }}</code></td>
+        <td>{{ r.target }}</td>
+        <td class="num">{{ r.metric }}</td>
+        <td class="num">{{ r.threshold }}</td>
+        <td>{{ r.message }}
+          <details><summary>SQL</summary><pre><code>{{ r.sql }}</code></pre></details>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endfor %}
+</main>
+</body>
+</html>
