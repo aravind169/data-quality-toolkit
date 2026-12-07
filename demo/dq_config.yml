@@ -1,0 +1,36 @@
+# Data quality suite for the "dirty" synthetic sales feed.
+# Generate the data first:  python demo/generate_dirty_data.py
+# Then run:                 python -m dq_toolkit --config demo/dq_config.yml
+
+name: Synthetic sales feed (demo)
+as_of: "2026-01-01T09:00:00"   # fixed reference time so the demo is reproducible
+
+sources:
+  customers: data/customers.csv
+  orders: data/orders.csv
+  fact_orders: data/fact_orders.csv
+
+checks:
+  customers:
+    - null_rate: {column: customer_id}
+    - null_rate: {column: email, max_null_rate: 0.02, severity: warn}
+    - duplicates: {columns: [customer_id]}
+    - accepted_values:
+        column: state
+        values: [NSW, VIC, QLD, WA, SA, TAS, ACT, NT]
+    - accepted_values: {column: segment, values: [Consumer, Premium, Business]}
+
+  orders:
+    - duplicates: {columns: [order_id]}
+    - null_rate: {column: customer_id}
+    - referential_integrity: {column: customer_id, to_table: customers, to_column: customer_id}
+    - accepted_values: {column: status, values: [completed, cancelled, refunded]}
+    - freshness: {column: loaded_at, max_age_hours: 24}
+    - custom_sql:
+        name: order_total must not be negative
+        sql: SELECT COUNT(*) FROM orders WHERE order_total < 0
+
+  fact_orders:
+    - duplicates: {columns: [order_id]}
+    - row_count_match: {compare_to: orders, tolerance_pct: 0}
+    - sum_match: {column: net_amount, compare_to: orders, compare_column: order_total, tolerance: 0.01}
