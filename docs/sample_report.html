@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Quality Report: Synthetic sales feed (demo)</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #1f2933; --muted: #616e7c; --border: #e4e7eb;
+    --pass: #1f7a4d; --pass-bg: #e3f4ea; --fail: #b42318; --fail-bg: #fde8e6;
+    --warn: #8a5a00; --warn-bg: #fdf1d6;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+  main { max-width: 1180px; margin: 0 auto; padding: 32px 20px 48px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 32px 0 10px; }
+  .muted { color: var(--muted); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 20px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+  .card .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .card .value { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .bar { height: 8px; border-radius: 4px; background: var(--fail-bg); overflow: hidden; margin-top: 8px; }
+  .bar span { display: block; height: 100%; background: var(--pass); }
+  table { width: 100%; table-layout: fixed; border-collapse: collapse; background: var(--card); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  th, td { overflow-wrap: anywhere; text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: #eef1f4; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  .badge { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; text-transform: uppercase; }
+  .pass { color: var(--pass); background: var(--pass-bg); }
+  .fail { color: var(--fail); background: var(--fail-bg); }
+  .warn { color: var(--warn); background: var(--warn-bg); }
+  code { font-family: Consolas, "SFMono-Regular", monospace; font-size: 12px; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+  pre { margin: 6px 0 0; padding: 8px 10px; background: #f1f3f5; border-radius: 6px; overflow-x: auto; }
+  .table-wrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Data Quality Report</h1>
+  <div class="muted">Synthetic sales feed (demo) · generated 2026-12-07 19:15</div>
+
+  <div class="cards">
+    <div class="card"><div class="label">Checks run</div><div class="value">14</div></div>
+    <div class="card"><div class="label">Passed</div><div class="value" style="color: var(--pass)">5</div></div>
+    <div class="card"><div class="label">Failed</div><div class="value" style="color: var(--fail)">8</div></div>
+    <div class="card"><div class="label">Warnings</div><div class="value" style="color: var(--warn)">1</div></div>
+    <div class="card"><div class="label">Pass rate</div><div class="value">36%</div>
+      <div class="bar"><span style="width: 35.7%"></span></div></div>
+  </div>
+
+  
+  <h2>customers</h2>
+  <div class="table-wrap">
+  <table>
+    <colgroup><col style="width:80px"><col style="width:170px"><col style="width:190px"><col style="width:90px"><col style="width:200px"><col></colgroup>
+    <thead>
+      <tr><th>Status</th><th>Check</th><th>Target</th><th>Metric</th><th>Threshold</th><th>Details</th></tr>
+    </thead>
+    <tbody>
+    
+      <tr>
+        <td><span class="badge pass">pass</span></td>
+        <td><code>null_rate</code></td>
+        <td>customer_id</td>
+        <td class="num">0.0</td>
+        <td class="num">&lt;= 0.00%</td>
+        <td>0 of 1,012 rows are null (0.00%)
+          <details><summary>SQL</summary><pre><code>SELECT COUNT(*) AS total_rows,
+       COUNT(*) FILTER (WHERE &#34;customer_id&#34; IS NULL) AS null_rows
+FROM &#34;customers&#34;</code></pre></details>
+        </td>
+      </tr>
+    
+      <tr>
+        <td><span class="badge warn">warn</span></td>
+        <td><code>null_rate</code></td>
+        <td>email</td>
+        <td class="num">0.0445</td>
+        <td class="num">&lt;= 2.00%</td>
+        <td>45 of 1,012 rows are null (4.45%)
+          <details><summary>SQL</summary><pre><code>SELECT COUNT(*) AS total_rows,
+       COUNT(*) FILTER (WHERE &#34;email&#34; IS NULL) AS null_rows
+FROM &#34;customers&#34;</code></pre></details>
+        </td>
+      </tr>
+    
+      <tr>
+        <td><span class="badge fail">fail</span></td>
+        <td><code>duplicates</code></td>
+        <td>customer_id</td>
+        <td class="num">12</td>
+        <td class="num">&lt;= 0</td>
+        <td>12 key values appear more than once (12 extra rows)
+          <details><summary>SQL</summary><pre><code>SELECT COUNT(*) AS duplicated_keys, COALESCE(SUM(n - 1), 0) AS extra_rows
+FROM (SELECT &#34;customer_id&#34;, COUNT(*) AS n
+      FROM &#34;customers&#34;
+      GROUP BY ALL HAVING COUNT(*) &gt; 1)</code></pre></details>
+        </td>
+      </tr>
+    
+      <tr>
+        <td><span class="badge fail">fail</span></td>
+        <td><code>accepted_values</code></td>
+        <td>state</td>
+        <td class="num">9</td>
+        <td class="num">in {NSW, VIC, QLD, WA, SA, TAS, ACT, NT}</td>
+        <td>9 rows have unexpected values: &#39;Vic&#39;, &#39;XX&#39;, &#39;N.S.W&#39;
+          <details><summary>SQL</summary><pre><code>SELECT CAST(&#34;state&#34; AS VARCHAR) AS value, COUNT(*) AS n
+FROM &#34;customers&#34;
+WHERE &#34;state&#34; IS NOT NULL
+  AND CAST(&#34;state&#34; AS VARCHAR) NOT IN (&#39;NSW&#39;, &#39;VIC&#39;, &#39;QLD&#39;, &#39;WA&#39;, &#39;SA&#39;, &#39;TAS&#39;, &#39;ACT&#39;, &#39;NT&#39;)
+GROUP BY 1 ORDER BY n DESC</code></pre></details>
+        </td>
+      </tr>
+    
+      <tr>
+        <td><span class="badge pass">pass</span></td>
+        <td><code>accepted_values</code></td>
+        <td>segment</td>
+        <td class="num">0</td>
+        <td class="num">in {Consumer, Premium, Business}</td>
+        <td>0 rows have unexpected values
+          <details><summary>SQL</summary><pre><code>SELECT CAST(&#34;segment&#34; AS VARCHAR) AS value, COUNT(*) AS n
+FROM &#34;customers&#34;
+WHERE &#34;segment&#34; IS NOT NULL
+  AND CAST(&#34;segment&#34; AS VARCHAR) NOT IN (&#39;Consumer&#39;, &#39;Premium&#39;, &#39;Business&#39;)
+GROUP BY 1 ORDER BY n DESC</code></pre></details>
+        </td>
+      </tr>
+    
+    </tbody>
+  </table>
+  </div>
+  
+  <h2>orders</h2>
+  <div class="table-wrap">
+  <table>
+    <colgroup><col style="width:80px"><col style="width:170px"><col style="width:190px"><col style="width:90px"><col style="width:200px"><col></colgroup>
+    <thead>
+      <tr><th>Status</th><th>Check</th><th>Target</th><th>Metric</th><th>Threshold</th><th>Details</th></tr>
+    </thead>
+    <tbody>
+    
+      <tr>
+        <td><span class="badge pass">pass</span></td>
+        <td><code>duplicates</code></td>
+        <td>order_id</td>
+        <td class="num">0</td>
+        <td class="num">&lt;= 0</td>
+        <td>0 key values appear more than once (0 extra rows)
+          <details><summary>SQL</summary><pre><code>SELECT COUNT(*) AS duplicated_keys, COALESCE(SUM(n - 1), 0) AS extra_rows
+FROM (SELECT &#34;order_id&#34;, COUNT(*) AS n
+      FROM &#34;orders&#34;
+      GROUP BY ALL HAVING COUNT(*) &gt; 1)</code></pre></details>
+        </td>
+      </tr>
+    
+      <tr>
+        <td><span class="badge pass">pass</span></td>
+        <td><code>null_rate</code></td>
+        <td>customer_id</td>
+        <td class="num">0.0</td>
+        <td class="num">&lt;= 0.00%</td>
+        <td>0 of 5,000 rows are null (0.00%)
+          <details><summary>SQL</summary><pre><code>SELECT COUNT(*) AS total_rows,
+       COUNT(*) FILTER (WHERE &#34;customer_id&#34; IS NULL) AS null_rows
+FROM &#34;orders&#34;</code></pre></details>
+        </td>
+      </tr>
+    
+      <tr>
+        <td><span class="badge fail">fail</span></td>
+        <td><code>referential_integrity</code></td>
+        <td>customer_id -&gt; customers.customer_id</td>
+        <td class="num">40</td>
+        <td class="num">= 0</td>
+        <td>40 rows reference a missing customers.customer_id
+          <details><summary>SQL</summary><pre><code>SELECT COUNT(*) AS orphan_rows
+FROM &#34;orders&#34; AS child
+WHERE child.&#34;customer_id&#34; IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM &#34;customers&#34; AS parent
+                  WHERE parent.&#34;customer_id&#34; = child.&#34;customer_id&#34;)</code></pre></details>
+        </td>
+      </tr>
+    
+      <tr>
+        <td><span class="badge fail">fail</span></td>
+        <td><code>accepted_values</code></td>
+        <td>status</td>
+        <td class="num">25</td>
+        <td class="num">in {completed, cancelled, refunded}</td>
+        <td>25 rows have unexpected values: &#39;shipped&#39;, &#39;unknown&#39;, &#39;COMPLETED&#39;
+          <details><summary>SQL</summary><pre><code>SELECT CAST(&#34;status&#34; AS VARCHAR) AS value, COUNT(*) AS n
+FROM &#34;orders&#34;
+WHERE &#34;status&#34; IS NOT NULL
+  AND CAST(&#34;status&#34; AS VARCHAR) NOT IN (&#39;completed&#39;, &#39;cancelled&#39;, &#39;refunded&#39;)
+GROUP BY 1 ORDER BY n DESC</code></pre></details>
+        </td>
+      </tr>
+    
+      <tr>
+        <td><span class="badge fail">fail</span></td>
+        <td><code>freshness</code></td>
+        <td>loaded_at</td>
+        <td class="num">75.0</td>
+        <td class="num">&lt;= 24 h</td>
+        <td>latest loaded_at is 2025-12-29 06:00, 75.0 hours before 2026-01-01 09:00
+          <details><summary>SQL</summary><pre><code>SELECT MAX(CAST(&#34;loaded_at&#34; AS TIMESTAMP)) AS latest FROM &#34;orders&#34;</code></pre></details>
+        </td>
+      </tr>
+    
+      <tr>
+        <td><span class="badge fail">fail</span></td>
+        <td><code>custom_sql</code></td>
+        <td>order_total must not be negative</td>
+        <td class="num">6</td>
+        <td class="num">&lt;= 0</td>
+        <td>6 rows break the rule &#39;order_total must not be negative&#39;
+          <details><summary>SQL</summary><pre><code>SELECT COUNT(*) FROM orders WHERE order_total &lt; 0</code></pre></details>
+        </td>
+      </tr>
+    
+    </tbody>
+  </table>
+  </div>
+  
+  <h2>fact_orders</h2>
+  <div class="table-wrap">
+  <table>
+    <colgroup><col style="width:80px"><col style="width:170px"><col style="width:190px"><col style="width:90px"><col style="width:200px"><col></colgroup>
+    <thead>
+      <tr><th>Status</th><th>Check</th><th>Target</th><th>Metric</th><th>Threshold</th><th>Details</th></tr>
+    </thead>
+    <tbody>
+    
+      <tr>
+        <td><span class="badge pass">pass</span></td>
+        <td><code>duplicates</code></td>
+        <td>order_id</td>
+        <td class="num">0</td>
+        <td class="num">&lt;= 0</td>
+        <td>0 key values appear more than once (0 extra rows)
+          <details><summary>SQL</summary><pre><code>SELECT COUNT(*) AS duplicated_keys, COALESCE(SUM(n - 1), 0) AS extra_rows
+FROM (SELECT &#34;order_id&#34;, COUNT(*) AS n
+      FROM &#34;fact_orders&#34;
+      GROUP BY ALL HAVING COUNT(*) &gt; 1)</code></pre></details>
+        </td>
+      </tr>
+    
+      <tr>
+        <td><span class="badge fail">fail</span></td>
+        <td><code>row_count_match</code></td>
+        <td>vs orders</td>
+        <td class="num">0.3</td>
+        <td class="num">&lt;= 0% difference</td>
+        <td>fact_orders: 4,985 rows, orders: 5,000 rows (-15)
+          <details><summary>SQL</summary><pre><code>SELECT (SELECT COUNT(*) FROM &#34;fact_orders&#34;) AS target_rows,
+       (SELECT COUNT(*) FROM &#34;orders&#34;) AS source_rows</code></pre></details>
+        </td>
+      </tr>
+    
+      <tr>
+        <td><span class="badge fail">fail</span></td>
+        <td><code>sum_match</code></td>
+        <td>net_amount vs orders.order_total</td>
+        <td class="num">-1955.14</td>
+        <td class="num">|difference| &lt;= 0.01</td>
+        <td>fact_orders: 613,088.50, orders: 615,043.64 (difference -1,955.14)
+          <details><summary>SQL</summary><pre><code>SELECT (SELECT COALESCE(SUM(&#34;net_amount&#34;), 0) FROM &#34;fact_orders&#34;) AS target_sum,
+       (SELECT COALESCE(SUM(&#34;order_total&#34;), 0) FROM &#34;orders&#34;) AS source_sum</code></pre></details>
+        </td>
+      </tr>
+    
+    </tbody>
+  </table>
+  </div>
+  
+</main>
+</body>
+</html>
